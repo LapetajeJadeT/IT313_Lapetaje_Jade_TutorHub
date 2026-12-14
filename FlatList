@@ -1,0 +1,79 @@
+import React, { useState } from 'react';
+import {
+  FlatList,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SessionCard } from './src/components/SessionCard';
+import { INITIAL_SESSIONS } from './src/data/sessions';
+
+export default function App() {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 300);
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.headerBar}>
+        <Text style={styles.headerTitle}>TutorHub</Text>
+      </View>
+
+      <FlatList
+        data={INITIAL_SESSIONS}
+        keyExtractor={(item) => String(item.id)}
+        contentContainerStyle={styles.listContent}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+        ListHeaderComponent={
+          <Text style={styles.countText}>
+            {INITIAL_SESSIONS.length} sessions this week
+          </Text>
+        }
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>No sessions match your search.</Text>
+        }
+        renderItem={({ item }) => (
+          <SessionCard
+            session={item}
+            onPress={(id) => console.log('Selected session:', id)}
+          />
+        )}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+  },
+  headerBar: {
+    backgroundColor: '#1E1B4B',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  headerTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  listContent: {
+    padding: 16,
+  },
+  countText: {
+    fontSize: 13,
+    color: '#64748B',
+    marginBottom: 12,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#64748B',
+    marginTop: 32,
+  },
+});
