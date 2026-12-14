@@ -10,12 +10,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { SessionCard } from '@/components/SessionCard';
 import { useSessions } from '@/hooks/useSessions';
 import { FilterCategory, useFilterStore } from '@/store/useFilterStore';
 import { filterSessions } from '@/utils/filterSessions';
-import { RootStackParamList } from '@/types/navigation';
+import type { MainTabParamList, RootStackParamList } from '@/types/navigation';
 
 const CATEGORIES: FilterCategory[] = [
   'All',
@@ -26,7 +28,10 @@ const CATEGORIES: FilterCategory[] = [
   'Business',
 ];
 
-type Props = NativeStackScreenProps<RootStackParamList, 'MainTabs'>;
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, 'Sessions'>,
+  NativeStackScreenProps<RootStackParamList>
+>;
 
 export function SessionsScreen({ navigation }: Props) {
   const { sessions, loading, error, refetch } = useSessions();

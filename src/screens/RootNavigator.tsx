@@ -5,7 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SessionsScreen } from '@/screens/SessionsScreen';
-import { SessionDetailsScreen } from '@/screens/SessionDetailsScreen';
+import SessionDetailsScreen from '@/screens/SessionDetailsScreen';
 import { BookSessionScreen } from '@/screens/BookSessionScreen';
 import { MainTabParamList, RootStackParamList } from '@/types/navigation';
 
