@@ -1,4 +1,4 @@
-import { Category, TutorSession } from './types/tutoring';
+import { Category, TutorSession } from '@/types/tutoring';
 
 export type FilterCategory = 'All' | Category;
 
