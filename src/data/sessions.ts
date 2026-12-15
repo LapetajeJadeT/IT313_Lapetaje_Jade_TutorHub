@@ -2,7 +2,7 @@ import { TutorSession } from '@/types/tutoring';
 
 export const INITIAL_SESSIONS: TutorSession[] = [
   {
-    id: 1,
+    id: '1',
     subject: 'React Native Fundamentals',
     tutor: 'Maria Santos',
     category: 'Programming',
@@ -17,7 +17,7 @@ export const INITIAL_SESSIONS: TutorSession[] = [
     color: '#2563EB',
   },
   {
-    id: 2,
+    id: '2',
     subject: 'Calculus I Review',
     tutor: 'John Reyes',
     category: 'Math',
@@ -32,7 +32,7 @@ export const INITIAL_SESSIONS: TutorSession[] = [
     color: '#059669',
   },
   {
-    id: 3,
+    id: '3',
     subject: 'General Chemistry',
     tutor: 'Angela Cruz',
     category: 'Science',
@@ -47,7 +47,7 @@ export const INITIAL_SESSIONS: TutorSession[] = [
     color: '#7C3AED',
   },
   {
-    id: 4,
+    id: '4',
     subject: 'Conversational Spanish',
     tutor: 'Carlos Mendoza',
     category: 'Languages',
@@ -62,7 +62,7 @@ export const INITIAL_SESSIONS: TutorSession[] = [
     color: '#D97706',
   },
   {
-    id: 5,
+    id: '5',
     subject: 'Financial Accounting Basics',
     tutor: 'Patricia Lim',
     category: 'Business',

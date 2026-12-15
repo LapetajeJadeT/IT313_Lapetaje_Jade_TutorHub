@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -7,107 +7,105 @@ import {
   View,
 } from 'react-native';
 import { RouteProp, useRoute } from '@react-navigation/native';
-import { supabase } from '../supabase';
-type SessionDetailsRouteParams = {
-  SessionDetails: {
-    sessionId: string;
+import { useSessions } from '@/hooks/useSessions';
+import { RootStackParamList } from '@/types/navigation';
+
+type DetailsRouteProp = RouteProp<RootStackParamList, 'SessionDetails'>;
+
+export function SessionDetailsScreen() {
+  const route = useRoute<DetailsRouteProp>();
+  const { sessionId } = route.params;
+
+ const hookResult = useSessions() as {
+    sessions?: Array<{
+      id: string;
+      subject: string;
+      tutor?: string;
+      category?: string;
+      day?: string;
+      start_time?: string;
+      end_time?: string;
+      room?: string;
+      seats?: number;
+      color?: string;
+      description?: string;
+    }>;
+    loading?: boolean;
+    error?: unknown;
   };
-};
 
-export default function SessionDetailsScreen() {
-  const route = useRoute<RouteProp<SessionDetailsRouteParams, 'SessionDetails'>>();
-  const sessionId = route.params?.sessionId;
-
-  const [session, setSession] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let isActive = true;
-
-    async function loadSession() {
-      if (!sessionId) {
-        if (isActive) {
-          setError('No session ID provided.');
-          setLoading(false);
-        }
-        return;
-      }
-
-      setLoading(true);
-      setError(null);
-
-      const { data, error: dbError } = await supabase
-        .from('sessions')
-        .select('*')
-        .eq('id', sessionId)
-        .single();
-
-      if (!isActive) return;
-
-      if (dbError) {
-        setError(dbError.message);
-        setSession(null);
-      } else {
-        setSession((data ?? null) as Record<string, unknown> | null);
-      }
-      setLoading(false);
-    }
-
-    void loadSession();
-
-    return () => {
-      isActive = false;
-    };
-  }, [sessionId]);
+  const sessions = hookResult.sessions ?? [];
+  const loading = Boolean(hookResult.loading);
+  const error = hookResult.error;
 
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color="#1E1B4B" />
       </View>
     );
   }
 
-  if (error || !session) {
+  if (error) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>{error ?? 'Session not found.'}</Text>
+        <Text style={styles.errorText}>
+          {error instanceof Error ? error.message : 'Could not load session.'}
+        </Text>
       </View>
     );
   }
 
-  const title = typeof session.title === 'string' ? session.title : '';
-  const subject = typeof session.subject === 'string' ? session.subject : null;
-  const tutorName =
-    typeof session.tutor_name === 'string' ? session.tutor_name : null;
-  const studentName =
-    typeof session.student_name === 'string' ? session.student_name : null;
-  const scheduledAt =
-    typeof session.scheduled_at === 'string' || session.scheduled_at instanceof Date
-      ? session.scheduled_at
-      : null;
-  const status = typeof session.status === 'string' ? session.status : null;
-  const notes = typeof session.notes === 'string' ? session.notes : null;
+  const normalizedSessionId = String(sessionId ?? '').trim().toLowerCase();
+const session = sessions.find(
+  (item) => String(item.id ?? '').trim().toLowerCase() === normalizedSessionId
+);
+
+  if (!session) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>Session not found.</Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{title}</Text>
-      {subject ? <Text style={styles.meta}>Subject: {subject}</Text> : null}
-      {tutorName ? <Text style={styles.meta}>Tutor: {tutorName}</Text> : null}
-      {studentName ? <Text style={styles.meta}>Student: {studentName}</Text> : null}
-      {scheduledAt ? (
-        <Text style={styles.meta}>
-          Scheduled: {new Date(scheduledAt).toLocaleString()}
-        </Text>
+      <View style={[styles.banner, { backgroundColor: session.color ?? '#1E1B4B' }]}>
+        <Text style={styles.bannerLetter}>{session.subject.charAt(0)}</Text>
+      </View>
+
+      <Text style={styles.title}>{session.subject}</Text>
+      <Text style={styles.subtitle}>
+        {session.category ?? 'Tutoring'}
+        {typeof session.seats === 'number' ? ` · ${session.seats} seats` : ''}
+      </Text>
+      {session.description ? (
+        <Text style={styles.description}>{session.description}</Text>
       ) : null}
-      {status ? <Text style={styles.meta}>Status: {status}</Text> : null}
-      {notes ? (
-        <View style={styles.notesBox}>
-          <Text style={styles.notesLabel}>Notes</Text>
-          <Text style={styles.notesText}>{notes}</Text>
-        </View>
-      ) : null}
+
+      <View style={styles.card}>
+        <Text style={styles.label}>Tutor</Text>
+        <Text style={styles.value}>{session.tutor}</Text>
+
+        {session.day || session.start_time || session.end_time ? (
+          <>
+            <Text style={styles.label}>When</Text>
+            <Text style={styles.value}>
+              {[session.day, [session.start_time, session.end_time].filter(Boolean).join(' – ')]
+                .filter(Boolean)
+                .join(', ')}
+            </Text>
+          </>
+        ) : null}
+
+        {session.room ? (
+          <>
+            <Text style={styles.label}>Where</Text>
+            <Text style={styles.value}>{session.room}</Text>
+          </>
+        ) : null}
+      </View>
     </ScrollView>
   );
 }
@@ -118,38 +116,62 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
+    backgroundColor: '#F8FAFC',
   },
   container: {
     padding: 20,
     gap: 10,
+    backgroundColor: '#F8FAFC',
+  },
+  banner: {
+    height: 96,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  bannerLetter: {
+    fontSize: 36,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
-    marginBottom: 4,
+    color: '#0F172A',
   },
-  meta: {
+  subtitle: {
+    fontSize: 14,
+    color: '#64748B',
+  },
+  description: {
     fontSize: 15,
-    marginBottom: 4,
+    color: '#1E293B',
+    lineHeight: 22,
   },
-  notesBox: {
-    marginTop: 12,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: '#f2f2f2',
+  card: {
+    marginTop: 8,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     gap: 4,
   },
-  notesLabel: {
+  label: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#64748B',
+    marginTop: 6,
+  },
+  value: {
     fontSize: 15,
     fontWeight: '600',
-    marginBottom: 4,
-  },
-  notesText: {
-    fontSize: 15,
+    color: '#0F172A',
   },
   errorText: {
     fontSize: 15,
-    color: '#b00020',
+    color: '#B00020',
     textAlign: 'center',
   },
 });

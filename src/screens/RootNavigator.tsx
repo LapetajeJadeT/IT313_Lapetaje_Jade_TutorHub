@@ -1,79 +1,91 @@
-// src/navigation/RootNavigator.tsx
 import React from 'react';
-import { SafeAreaView, StyleSheet, Text } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '@/components/AuthContext';
+import { SplashScreen } from '@/screens/SplashScreen';
+import { LoginScreen } from '@/screens/LoginScreen';
+import { RegisterScreen } from '@/screens/RegisterScreen';
 import { SessionsScreen } from '@/screens/SessionsScreen';
-import SessionDetailsScreen from '@/screens/SessionDetailsScreen';
+import { SessionDetailsScreen } from '@/screens/SessionDetailsScreen';
 import { BookSessionScreen } from '@/screens/BookSessionScreen';
-import { MainTabParamList, RootStackParamList } from '@/types/navigation';
+import {
+  AppTabsParamList,
+  AuthStackParamList,
+  RootStackParamList,
+} from '@/types/navigation';
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
-const Tabs = createBottomTabNavigator<MainTabParamList>();
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const Tab = createBottomTabNavigator<AppTabsParamList>();
+const RootStack = createNativeStackNavigator<RootStackParamList>();
 
-function PlaceholderTabScreen({ title }: { title: string }) {
+function AuthNavigator() {
   return (
-    <SafeAreaView style={styles.centered}>
-      <Text style={styles.title}>{title}</Text>
-    </SafeAreaView>
+    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+      <AuthStack.Screen name="Login" component={LoginScreen} />
+      <AuthStack.Screen name="Register" component={RegisterScreen} />
+    </AuthStack.Navigator>
   );
 }
 
-function MainTabs() {
+function AppTabs() {
   return (
-    <Tabs.Navigator
-      screenOptions={{
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
         headerStyle: { backgroundColor: '#1E1B4B' },
         headerTintColor: '#FFFFFF',
         tabBarActiveTintColor: '#1E1B4B',
-      }}
+        tabBarInactiveTintColor: '#64748B',
+        tabBarIcon: ({ color, size }) => {
+          const iconName =
+            route.name === 'Sessions'
+              ? 'people'
+              : route.name === 'MyBookings'
+              ? 'checkmark-circle'
+              : 'person-circle';
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
     >
-      <Tabs.Screen
-        name="Sessions"
-        component={SessionsScreen}
-        options={{ title: 'TutorHub' }}
-      />
-      <Tabs.Screen name="MyBookings" options={{ title: 'My Bookings' }}>
-        {() => <PlaceholderTabScreen title="My Bookings" />}
-      </Tabs.Screen>
-      <Tabs.Screen name="Profile" options={{ title: 'Profile' }}>
-        {() => <PlaceholderTabScreen title="Profile" />}
-      </Tabs.Screen>
-    </Tabs.Navigator>
+      <Tab.Screen name="Sessions" component={SessionsScreen} />
+      {/* Add MyBookings and Profile screens once created */}
+    </Tab.Navigator>
   );
 }
 
 export function RootNavigator() {
+  const { session, loading } = useAuth();
+
+  if (loading) {
+    return <SplashScreen />;
+  }
+
+  if (!session) {
+    return <AuthNavigator />;
+  }
+
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        screenOptions={{
-          headerStyle: { backgroundColor: '#1E1B4B' },
-          headerTintColor: '#FFFFFF',
-        }}
-      >
-        <Stack.Screen
-          name="MainTabs"
-          component={MainTabs}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="SessionDetails"
-          component={SessionDetailsScreen}
-          options={{ title: 'Session Details' }}
-        />
-        <Stack.Screen
-          name="BookSession"
-          component={BookSessionScreen}
-          options={{ title: 'Book Session', presentation: 'modal' }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <RootStack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: '#1E1B4B' },
+        headerTintColor: '#FFFFFF',
+      }}
+    >
+      <RootStack.Screen
+        name="Tabs"
+        component={AppTabs}
+        options={{ headerShown: false }}
+      />
+      <RootStack.Screen
+        name="SessionDetails"
+        component={SessionDetailsScreen}
+        options={({ route }) => ({ title: `Session #${route.params.sessionId}` })}
+      />
+      <RootStack.Screen
+        name="BookSession"
+        component={BookSessionScreen}
+        options={{ presentation: 'modal', title: 'Book Session' }}
+      />
+    </RootStack.Navigator>
   );
 }
-
-const styles = StyleSheet.create({
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  title: { fontSize: 22, fontWeight: '700', color: '#0F172A' },
-});

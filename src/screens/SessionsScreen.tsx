@@ -17,7 +17,7 @@ import { SessionCard } from '@/components/SessionCard';
 import { useSessions } from '@/hooks/useSessions';
 import { FilterCategory, useFilterStore } from '@/store/useFilterStore';
 import { filterSessions } from '@/utils/filterSessions';
-import type { MainTabParamList, RootStackParamList } from '@/types/navigation';
+import type { AppTabsParamList, RootStackParamList } from '@/types/navigation';
 
 const CATEGORIES: FilterCategory[] = [
   'All',
@@ -29,7 +29,7 @@ const CATEGORIES: FilterCategory[] = [
 ];
 
 type Props = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'Sessions'>,
+  BottomTabScreenProps<AppTabsParamList, 'Sessions'>,
   NativeStackScreenProps<RootStackParamList>
 >;
 

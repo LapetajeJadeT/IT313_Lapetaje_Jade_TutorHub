@@ -8,27 +8,33 @@ export type Category =
 export type Day = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat';
 
 export type TutorSession = {
-  id: number;
+  id: string;
+  title?: string;
   subject: string;
-  tutor: string;
-  category: Category;
-  description: string;
-  day: Day;
-  start_time: string;
-  end_time: string;
-  room: string;
-  lat: number;
-  lng: number;
-  seats: number;
-  color: string;
+  tutor_name?: string;
+  tutor?: string;
+  category?: Category;
+  description?: string;
+  scheduled_at?: string;
+  day?: Day;
+  start_time?: string;
+  end_time?: string;
+  room?: string;
+  lat?: number;
+  lng?: number;
+  seats?: number;
+  color?: string;
+  status?: string;
 };
 
 export type Booking = {
-  id: number;
+  id: number | string;
   user_id: string;
-  session_id: number;
-  student_id: string;
-  topic: string;
-  checked_in: boolean;
-  created_at: string;
+  session_id: string;
+  student_id?: string;
+  topic?: string;
+  notes?: string | null;
+  status?: string;
+  checked_in?: boolean;
+  created_at?: string;
 };
